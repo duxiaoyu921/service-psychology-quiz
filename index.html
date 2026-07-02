@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《服务心理学》模拟答题系统 · 第4版</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  background: linear-gradient(135deg, #1a2a4a 0%, #2d4373 100%);
+  min-height: 100vh;
+  padding: 20px;
+  color: #2c3e50;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+.header {
+  background: linear-gradient(135deg, #1B2A4A 0%, #2E4977 100%);
+  color: white;
+  padding: 28px 32px;
+  border-radius: 16px;
+  margin-bottom: 24px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+}
+.header h1 { font-size: 28px; margin-bottom: 6px; }
+.header p { font-size: 14px; opacity: 0.85; }
+.badge {
+  display: inline-block;
+  background: #C8A951;
+  color: #1B2A4A;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: bold;
+  margin-left: 8px;
+  vertical-align: middle;
+}
+.panel {
+  background: white;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+.panel h2 {
+  color: #1B2A4A;
+  font-size: 18px;
+  margin-bottom: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid #C8A951;
+  display: inline-block;
+}
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.mode-card {
+  border: 2px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background: #FAFAFA;
+}
+.mode-card:hover { border-color: #C8A951; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(200,169,81,0.2); }
+.mode-card.active { border-color: #C8A951; background: #FFFBEB; }
+.mode-card .icon { font-size: 28px; margin-bottom: 8px; }
+.mode-card .title { font-weight: bold; color: #1B2A4A; margin-bottom: 4px; }
+.mode-card .desc { font-size: 12px; color: #6B7280; }
+.chapter-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.chapter-item {
+  display: flex;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.15s;
+  background: #FAFAFA;
+}
+.chapter-item:hover { background: #FFFBEB; border-color: #C8A951; }
+.chapter-item input { margin-right: 10px; transform: scale(1.2); }
+.chapter-item .num {
+  background: #1B2A4A;
+  color: white;
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  margin-right: 10px;
+  flex-shrink: 0;
+}
+.chapter-item .info { flex: 1; }
+.chapter-item .name { font-weight: 600; color: #1B2A4A; font-size: 14px; }
+.chapter-item .meta { font-size: 11px; color: #6B7280; margin-top: 2px; }
+.quiz-area {
+  background: white;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  display: none;
+}
+.quiz-area.active { display: block; }
+.quiz-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid #E5E7EB;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.progress-info {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  font-size: 14px;
+  color: #6B7280;
+  flex-wrap: wrap;
+}
+.q-counter { color: #1B2A4A; font-weight: bold; }
+.timer { background: #FEF3C7; color: #92400E; padding: 4px 12px; border-radius: 6px; font-weight: 600; font-family: monospace; }
+.score-display { color: #C8A951; font-weight: bold; }
+.question-text {
+  font-size: 16px;
+  line-height: 1.8;
+  color: #1F2937;
+  margin-bottom: 20px;
+  padding: 16px;
+  background: #F9FAFB;
+  border-left: 4px solid #C8A951;
+  border-radius: 4px;
+  white-space: pre-wrap;
+}
+.text-answer-wrap {
+  display: none;
+  margin-top: 16px;
+}
+.text-answer-wrap.show { display: block; }
+.text-answer-wrap textarea {
+  width: 100%;
+  min-height: 240px;
+  padding: 12px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.7;
+  resize: vertical;
+}
+.text-answer-wrap textarea:focus { outline: none; border-color: #C8A951; box-shadow: 0 0 0 3px rgba(200,169,81,0.1); }
+.answer-box {
+  margin-top: 20px;
+  padding: 20px;
+  background: #FFFBEB;
+  border-left: 4px solid #C8A951;
+  border-radius: 8px;
+  display: none;
+}
+.answer-box.show { display: block; }
+.answer-box h4 { color: #1B2A4A; margin-bottom: 10px; font-size: 15px; }
+.answer-box .answer-text { white-space: pre-wrap; line-height: 1.8; color: #374151; font-size: 14px; max-height: 500px; overflow-y: auto; padding-right: 8px; }
+.actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+.btn {
+  padding: 10px 20px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+  font-family: inherit;
+}
+.btn-primary { background: #1B2A4A; color: white; }
+.btn-primary:hover { background: #2E4977; }
+.btn-gold { background: #C8A951; color: #1B2A4A; }
+.btn-gold:hover { background: #D4B85F; }
+.btn-outline { background: white; color: #1B2A4A; border: 2px solid #1B2A4A; }
+.btn-outline:hover { background: #1B2A4A; color: white; }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.config-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+.config-row label { font-weight: 600; color: #4B5563; }
+.config-row input[type=number] { width: 80px; padding: 6px 10px; border: 1px solid #D1D5DB; border-radius: 4px; font-size: 14px; }
+.toolbar { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+.chapter-tag { display: inline-block; background: #EEF2FF; color: #4338CA; padding: 3px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; margin-bottom: 12px; }
+.result-panel { text-align: center; padding: 40px 20px; }
+.result-score { font-size: 64px; font-weight: bold; background: linear-gradient(135deg, #C8A951 0%, #D4B85F 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin: 16px 0; }
+.result-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 24px 0; }
+.result-card { background: #F9FAFB; padding: 16px; border-radius: 8px; }
+.result-card .num { font-size: 28px; font-weight: bold; color: #1B2A4A; }
+.result-card .label { font-size: 12px; color: #6B7280; margin-top: 4px; }
+.result-card.ok { border-top: 3px solid #10B981; }
+.result-card.ng { border-top: 3px solid #EF4444; }
+.result-card.skip { border-top: 3px solid #9CA3AF; }
+.wrong-review { margin-top: 32px; text-align: left; }
+.wrong-review h3 { color: #1B2A4A; margin-bottom: 16px; font-size: 18px; padding-bottom: 8px; border-bottom: 2px solid #C8A951; display: inline-block; }
+.wrong-item { background: #FEF2F2; border-left: 4px solid #EF4444; padding: 16px; border-radius: 8px; margin-bottom: 12px; }
+.wrong-item .q-title { font-weight: bold; color: #991B1B; margin-bottom: 8px; }
+.wrong-item .user-ans { color: #B91C1C; font-size: 13px; margin-bottom: 4px; }
+.wrong-item .correct-ans { color: #065F46; font-size: 13px; }
+
+@media (max-width: 640px) {
+  body { padding: 12px; }
+  .header { padding: 20px; }
+  .header h1 { font-size: 22px; }
+  .panel, .quiz-area { padding: 16px; }
+  .result-score { font-size: 48px; }
+  .result-summary { grid-template-columns: 1fr; }
+  .quiz-header { flex-direction: column; align-items: flex-start; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>《服务心理学》模拟答题系统 <span class="badge">第4版</span></h1>
+    <p>高等教育出版社 · 配套 8 道课后作业真题模拟</p>
+  </div>
+
+  <div class="panel" id="configPanel">
+    <h2>选择答题模式</h2>
+    <div class="mode-grid" id="modeGrid">
+      <div class="mode-card active" data-mode="order"><div class="icon">📝</div><div class="title">顺序练习</div><div class="desc">按顺序做所有题目，每题有详细解析</div></div>
+      <div class="mode-card" data-mode="random"><div class="icon">🎲</div><div class="title">随机抽题</div><div class="desc">打乱顺序随机抽取指定数量</div></div>
+      <div class="mode-card" data-mode="exam"><div class="icon">⏱️</div><div class="title">模拟考试</div><div class="desc">限时作答，全部完成后出成绩</div></div>
+      <div class="mode-card" data-mode="review"><div class="icon">🔖</div><div class="title">错题回顾</div><div class="desc">重做错过的题目</div></div>
+    </div>
+
+    <h2>选择章节</h2>
+    <div class="chapter-list" id="chapterList"></div>
+
+    <div class="config-row">
+      <label>题目数量：</label>
+      <input type="number" id="qCount" value="8" min="1" max="8">
+      <span style="color:#6B7280;font-size:12px;">（最多 8 题）</span>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn btn-primary" id="btnStart">🚀 开始答题</button>
+      <button class="btn btn-outline" id="btnSelectAll">☑️ 全选</button>
+      <button class="btn btn-outline" id="btnSelectNone">⬜ 清空</button>
+    </div>
+  </div>
+
+  <div class="quiz-area" id="quizArea">
+    <div class="quiz-header">
+      <div class="progress-info">
+        <span class="q-counter" id="qCounter">1 / 8</span>
+        <span class="chapter-tag" id="chapterTag">第1章</span>
+      </div>
+      <div class="progress-info">
+        <span class="timer" id="timer">00:00</span>
+        <span class="score-display" id="scoreDisplay">得分 0</span>
+      </div>
+    </div>
+
+    <div class="question-text" id="questionText"></div>
+
+    <div class="text-answer-wrap" id="textAnswerWrap">
+      <textarea id="textAnswer" placeholder="在这里输入你的答案（不少于 50 字）..."></textarea>
+    </div>
+
+    <div class="answer-box" id="answerBox">
+      <h4>📖 参考答案</h4>
+      <div class="answer-text" id="answerText"></div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="btnSub">✅ 提交本题</button>
+      <button class="btn btn-gold" id="btnAns">👁️ 查看答案</button>
+      <button class="btn btn-outline" id="btnNext">➡️ 下一题</button>
+      <button class="btn btn-outline" id="btnExit" style="margin-left:auto;">↩️ 退出</button>
+    </div>
+  </div>
+
+  <div class="quiz-area" id="resultArea">
+    <div class="result-panel">
+      <h2 style="color:#1B2A4A;">🎉 答题完成！</h2>
+      <div class="result-score" id="finalScore">100%</div>
+      <p style="color:#6B7280;">总成绩</p>
+
+      <div class="result-summary">
+        <div class="result-card ok"><div class="num" id="rOk">0</div><div class="label">已完成</div></div>
+        <div class="result-card skip"><div class="num" id="rSkip">0</div><div class="label">未作答</div></div>
+      </div>
+
+      <div class="toolbar" style="justify-content:center;margin-top:24px;">
+        <button class="btn btn-primary" id="btnRetry">🔄 再来一次</button>
+        <button class="btn btn-outline" id="btnBack">↩️ 返回设置</button>
+      </div>
+
+      <div class="wrong-review" id="wrongReview"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  "use strict";
+
+  const QUESTIONS = [
+    {
+      id: 1, chapter: 1, chapterName: "第1章 服务概述与特征",
+      q: "【第一周课后作业 100分】\n\n打开手机，搜索一个家政类APP（如：58到家、天鹅到家、轻喜到家），再看看另一个非家政类的服务APP（比如美团、滴滴、Keep）。\n\n1. 从服务的\"五个特征\"看，非家政类APP是怎么解决\"无形性\"\"差异性\"这些问题的？\n2. 非家政类APP的做法，哪些能用到家政上？",
+      a: "一、问题1：非家政类APP解决\"无形性\"和\"差异性\"的做法\n\n【解决无形性】\n1. 品牌可视化：打造醒目Logo、统一VI视觉识别（如美团黄色袋鼠、Keep蓝绿渐变），让无形服务通过品牌具象化。\n2. 服务标准化页面展示：界面、服务流程图、用户评价、实景图片、视频介绍等，让顾客在购买前\"看见\"服务。\n3. 资质与承诺展示：展示服务者身份证、健康证、资格证书、星级评分、平台担保等\"凭证\"，降低顾客感知风险。\n4. 价格透明化：明示价格、服务时长、套餐内容，将无形的服务\"商品化\"。\n\n【解决差异性】\n1. 服务流程标准化：用\"接单—上门—服务—确认—评价\"等固定流程把服务拆分到每一步。\n2. 服务人员认证化：上岗前统一培训、考试、持证上岗。\n3. 用户评价机制：用评分、评论、标签（如\"态度好\"\"技术佳\"）将差异性显性化、可比较。\n4. 数据画像与智能匹配：基于历史数据推荐\"最适合\"的服务者。\n5. 售后兜底：不满意可投诉、申诉、退款、补偿，把\"差异风险\"转嫁到平台。\n\n二、问题2：可借鉴到家政行业的做法\n1. 标准化服务流程+价格套餐（如\"日常保洁3小时198元\"）。\n2. 家政员持证+健康档案可视化展示。\n3. 评价+信用体系（信用档案、星级评分）。\n4. 服务过程可视化打卡（上门签到、清洁前后拍照）。\n5. 售后保障（48小时不满意可申诉、平台先行赔付、损失险）。\n6. 智能匹配（按家庭户型、是否有宠物/老人/小孩匹配家政员）。\n7. 培训认证体系（金牌保洁→收纳师→整理师的晋升通道）。\n\n【服务五个特征回顾】\n无形性、差异性、不可分离性、易逝性、顾客参与性。"
+    },
+    {
+      id: 2, chapter: 4, chapterName: "第4章 能力·气质·性格",
+      q: "【3月13日作业 100分】\n\n1. 你有什么样的能力？属于哪种气质类型？性格是怎样的？\n2. 如果你报名参加了一个重要的学科竞赛，以上能力、气质和性格是如何在参与竞赛的过程中体现并发挥作用的？",
+      a: "一、问题1：自我分析\n\n【能力】\n①一般能力：观察细致、记忆扎实、想象力丰富、逻辑思维清晰。\n②特殊能力：语言表达、文字撰写、团队协作、家政服务实操能力（保洁、收纳、烹饪等）。\n\n【气质类型】\n属于多血质（活泼型）。表现为活泼好动、动作敏捷灵活、喜欢与人交往、兴趣广泛但不够持久、注意力容易转移、情绪外露。\n\n【性格】\n外向开朗、乐于助人、做事认真但有时急躁、喜欢团队合作但偶尔固执、自我要求较高、有责任心与同理心。\n\n二、问题2：在学科竞赛中如何体现并发挥作用\n\n【能力体现】\n- 观察力：发现项目痛点和细节问题\n- 记忆力：储备专业知识与文献\n- 想象力：创新方案设计\n- 思维力：逻辑论证、答辩应答\n- 语言表达：现场陈述与回答评委提问\n- 团队协作：分工合作完成项目\n\n【气质体现（多血质双面作用）】\n积极面：反应快、思维灵活、临场应变强；沟通协调好，能带动团队士气。\n消极面：兴趣易转移，需要自我提醒保持专注；易浅尝辄止，需要倒排工期。\n扬长避短：多血质最适合需要沟通、答辩、跨团队协作的竞赛；最好和细致稳重的队友（黏液质）搭配。\n\n【性格体现】\n- 外向+同理心：调研用户痛点时易共情\n- 责任心：承担分内任务不拖后腿\n- 自我要求高：主动迭代方案、复盘改进\n- 偶尔固执：要学会倾听队友意见\n\n【四种气质类型】\n胆汁质、多血质、黏液质、抑郁质。"
+    },
+    {
+      id: 3, chapter: 8, chapterName: "第8章 主动服务意识",
+      q: "【3月20日作业 100分】\n\n主动服务意识指企业服务人员在与一切企业利益相关的人或企业的交往中，所体现的提供热情、周到、主动的服务的欲望和意识，即自觉主动做好服务工作的一种观念和愿望。请以\"如何培养正面的服务意识？如何提升服务意识？\"为题目，展开作答。",
+      a: "一、如何培养正面的服务意识\n\n（一）树立正确的服务观念\n从内心深处认识到服务的价值与意义，将服务视为一种创造价值、赢得尊重的途径，而不仅仅是一份普通工作。\n\n（二）加强职业素养培训\n通过系统培训让服务人员掌握行业规范、服务礼仪、沟通技巧。\n\n（三）营造积极的服务氛围\n通过企业文化建设、激励机制等营造积极向上的服务氛围。\n\n（四）培养同理心\n学会站在客户角度思考问题，理解客户的需求和感受。\n\n二、如何提升服务意识\n\n1. 端正心态，克服心理障碍：服务他人也是创造价值。\n2. 增强观察力与预测能力：敏锐感知客户需求；预测分析客户行为；灵活调整服务策略。\n3. 做到有效沟通：与客户保持良好沟通，确保信息传递准确及时。\n4. 强化快速反应与问题解决：主动发现、分析、提出方案、实施、反馈。\n5. 坚持\"客户至上、诚信为本、持续改进\"。\n6. 通过肢体语言和细节表达主动性：面带微笑，让顾客有\"宾至如归\"之感。\n\n【核心结论】\n服务意识必须存在于每个员工的思想认识中，只有大家提高了对主动服务的认识、增强了服务意识、激发起主观能动性，搞好服务才有思想基础。"
+    },
+    {
+      id: 4, chapter: 4, chapterName: "第4章 注意力与认知",
+      q: "【4月10日作业1 50分】\n\n接下来一周至少有两顿饭不看手机，记录下吃饭时不看手机的感受。",
+      a: "主题：正念饮食+信息减负体验\n\n第一顿饭（中午）\n- 身体感受：菜的味道更清晰——米饭的甜味、青菜的清苦、汤的咸鲜，味觉层次回来了。\n- 节奏变化：以前边吃边刷10分钟结束；不拿手机后，一口一口慢慢嚼，饱腹感提前5分钟出现。\n- 心理感受：前3分钟\"手痒\"，第5分钟开始专注，第10分钟安静下来。\n- 社交观察：一起吃饭的同学话题更连贯，能完整听对方说完再回应。\n\n第二顿饭（晚上）\n- 专注度：注意到每口食物的味道、温度、咀嚼声，发现米饭粒的Q弹感。\n- 情绪：吃完没有空虚感，餐后心情更平静。\n- 反思：\"边吃边刷\"看似放松，实际是精神消耗；不看手机后，留给了家人和自己一段完整的时间。\n\n总结与启示\n1. 不看手机吃饭能重新建立专注力，有助于提升服务质量。\n2. 慢食有助于消化系统健康，控制体重、改善胃肠功能。\n3. 注意力是稀缺资源，应主动保护而不是被算法消费。\n4. 给自己立\"无屏餐\"小目标，一周2次，长期形成专注好习惯。"
+    },
+    {
+      id: 5, chapter: 4, chapterName: "第4章 消费者购买动机",
+      q: "【4月10日作业2 50分】\n\n最近一次购买200元以上的商品或服务是在什么时候？买了什么？有着怎样的购买动机？属于消费者动机类型中的哪几类？",
+      a: "一、我的消费案例\n- 购买时间：2026年2月\n- 购买商品：优衣库 格子衬衫（约239元）\n- 购买动机：\n  · 生理性动机（生存+发展）：春季换季，旧衬衫不够穿，需要新衣物御寒蔽体；同时希望提升形象以便更好地实习。\n  · 心理性动机（感情型）：对优衣库品牌有偏好，购买时情绪愉悦。\n  · 社会性动机：受职场着装环境影响，需要得体大方的着装来匹配职业身份。\n\n二、所属动机类型\n1. 求实型：格子衬衫百搭、耐穿、可机洗，符合\"实用+易打理\"需求。\n2. 求新型：春季新款上市，希望换掉旧衬衫。\n3. 求美型：格子花纹好看，让自己显得精神。\n4. 惠顾型：长期在优衣库购物，对其品牌有信任与偏好。\n5. 求便型：在商场、App都有售，购买方便。\n\n三、总结与启示\n1. 一次消费行为往往由多种动机共同驱动。\n2. 服务人员应识别顾客的复合动机，提供一站式服务。\n3. 品牌方应构建\"多维度价值\"：功能性+审美性+便利性。\n\n【消费者购买动机分类】\n按性质：生理性、心理性、社会性。\n按具体类型：求实型、求新型、求美型、求廉型、求名型、惠顾型、好胜型、嗜好型、求便型。"
+    },
+    {
+      id: 6, chapter: 5, chapterName: "第5章 消费者个性心理特征",
+      q: "【4月24日作业1 50分】\n\n表5-3中未涵盖\"活泼外向型\"消费者，请你参考表格逻辑，补充该类型消费者的特征，并制定适配的个性化服务策略。",
+      a: "一、活泼外向型消费者特征\n\n【气质基础】多血质为主，活泼好动、反应敏捷、兴趣广泛。\n【认知风格】注意力易转移，喜欢新信息，对环境变化敏感。\n【情绪表达】表情丰富、情感外露、情绪易波动也易恢复。\n【沟通方式】善于表达、乐于交谈、主动提问、喜欢被关注。\n【决策方式】决策较快但易受现场氛围影响，冲动购买可能性大。\n【品牌偏好】偏好新鲜、有趣、有故事感的产品；易被社交媒体种草。\n【价格敏感度】中等偏低，更在意\"我喜欢\"而非\"便宜\"。\n【社交需求】喜欢与人分享消费体验，购物具有社交属性。\n\n二、个性化服务策略\n\n1. 快速反应+高互动：安排热情开朗员工，主动聊天、展示新品，营造朋友式氛围。\n2. 强化体验感与新鲜感：提供试用、试穿、试吃；设计小游戏、打卡、抽奖等互动环节。\n3. 视觉化推荐：用图片、短视频代替纯文字；突出\"上镜\"\"可晒朋友圈\"卖点。\n4. 社交分享激励：鼓励发朋友圈/小红书，给予优惠券或赠品。\n5. 快速决策支持：搭配套餐、组合优惠，快捷支付，缩短决策路径。\n6. 强化情感连接：记住姓名偏好，邀请加入粉丝群/VIP群，节日生日送礼。\n7. 门店布置动态感：音乐明快、灯光明亮，设置打卡区、体验区。\n\n三、总结\n活泼外向型顾客最看重\"被关注+新鲜感+社交价值\"，服务策略应\"快、活、潮、玩\"。"
+    },
+    {
+      id: 7, chapter: 5, chapterName: "第5章 个性化服务流程设计",
+      q: "【4月24日作业2 50分】\n\n针对\"沉默寡言型\"的客户，设计一套从初次咨询到上门服务的完整沟通流程，要求贴合其个性特征，帮助顾客主动表达需求。",
+      a: "完整沟通流程\n\n一、初次咨询阶段——降低压力、建立安全感\n- 保持舒适社交距离（1.5m左右），点头微笑但不急问需求。\n- 用开放问候：\"您先随便看看，有需要随时叫我。\"\n- 不尾随、不催促，给足自主空间。\n\n二、需求引导阶段——封闭式低门槛破冰\n- 用\"二选一/三选一\"问题代替开放式问题：\n  · \"您是想要日常保洁还是深度保洁？\"\n  · \"家里大概80平方还是100平方？\"\n\n三、倾听确认阶段——慢速复述、建立信任\n- 客户说完后，慢速复述一次确认，让客户感到被理解。\n\n四、方案呈现阶段——简洁明了+视觉化\n- 只给2-3个套餐对比，用表格、图示、清单展示。\n- 让客户\"圈选\"或\"打勾\"做出选择，而不是口头表态。\n\n五、决策促成阶段——\"留白\"+兜底承诺\n- 给足时间思考，不催促。\n- 提供\"无理由更换\"\"不满意全额退\"承诺。\n\n六、上门前再确认\n- 上门前30分钟发短信提醒（不打电话）。\n- 上门后再次复述服务内容与时长，请客户确认。\n\n七、服务中——标准化动作建立信任\n- 自带工具箱、戴鞋套、戴口罩、用垫布铺地。\n- 每个区域清洁前后拍照给客户看，让少说话也能掌控。\n\n八、结束阶段——简短交代+评价引导\n- 简短汇报\"今天主要做了X、X、X\"。\n- 不强求当面评价，提供扫码文字评价。\n- 礼貌告别：\"您看一下，不满意随时联系我，48小时内可以免费返工。\"\n\n九、长期回访\n- 用短信、微信文字回访，不主动打电话。\n- 用\"复购优惠\"\"推荐有礼\"等低压力方式激活复购。\n\n【核心原则】\n沉默寡言型客户最在意\"被尊重、不被打扰、有掌控感\"。沟通的核心不是\"让她说话\"，而是\"让她用最小的话完成表达\"。"
+    },
+    {
+      id: 8, chapter: 6, chapterName: "第6章 感觉与知觉规律应用",
+      q: "【5月8日作业 100分】\n\n请选择一个你熟悉的本地小品牌（如餐饮、文创、零售等），尝试分析它在运用感觉和知觉规律方面，有哪些做得好的地方？又有哪些可以优化改进的空间？（以\"煌上煌\"为例）",
+      a: "一、做得好的地方\n\n1. 视觉——知觉的选择性\n- 统一红黄色高对比门头色调，远距离识别度高。\n- 产品陈列色彩鲜明（红/黄/绿），形成色觉对比。\n- 招牌LOGO大而醒目，便于记忆。\n\n2. 嗅觉——感觉的相互作用+联觉\n- 利用卤制香味形成远距离吸引。\n- 通过嗅觉—味觉联觉提前激发食欲（\"闻到就想吃\"）。\n\n3. 味觉——感觉适应+个性化定制\n- 设计多辣度等级（微辣/中辣/特辣）匹配不同味觉阈值。\n- 核心口味层次丰富（咸、鲜、辣、香、麻），形成味觉品牌锚点。\n\n4. 触觉——触压觉+温度觉\n- 食品保温柜保持温度适中，传递\"新鲜出炉\"感。\n- 包装袋方便拿取，袋口不勒手。\n\n5. 认知——知觉的理解性+整体性\n- 绑定\"江西特产\"标签，建立本土文化亲和力。\n- 长期统一的品牌视觉形成整体知觉。\n\n二、可优化改进的空间\n\n1. 听觉维度空白：补充统一背景音乐、品牌音效。\n2. 视觉恒常性维护：统一门店装修风格、灯光色温。\n3. 味觉适应问题：定期推出限定口味、季节性新品。\n4. 触觉细节：升级隔热打包盒、易撕包装，提供湿巾和手套。\n5. 整体知觉强化：加强\"煌上煌=江西卤味代表\"的心智锚定。\n6. 联觉创新：开发\"看+听+闻+尝\"的多感官门店体验区。\n\n三、总结\n煌上煌在视觉、嗅觉、味觉三个核心维度做得不错，但听觉、触觉、品牌恒常性、味觉适应管理仍有提升空间。整体应从\"单一感官刺激\"升级到\"多感官+心智锚定+持续新鲜感\"的整合感官营销。\n\n【感觉与知觉规律回顾】\n知觉特性：选择性、整体性、恒常性、理解性、对比性、联觉。"
+    }
+  ];
+
+  const CHAPTERS = [
+    { num: 1, name: "服务概述与特征", icon: "📘", count: 1 },
+    { num: 4, name: "能力·气质·性格", icon: "🧠", count: 3 },
+    { num: 5, name: "消费者个性心理", icon: "👥", count: 2 },
+    { num: 6, name: "感觉与知觉规律", icon: "👁️", count: 1 },
+    { num: 8, name: "主动服务意识", icon: "💡", count: 1 }
+  ];
+
+  let state = {
+    mode: "order",
+    selected: new Set([1, 4, 5, 6, 8]),
+    qCount: 8,
+    qs: [], pos: 0,
+    answers: [],
+    score: 0,
+    startTime: null,
+    timerId: null
+  };
+
+  const $ = id => document.getElementById(id);
+
+  function fmt(s) {
+    s = Math.floor(s);
+    const m = Math.floor(s / 60), r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+
+  function initChapters() {
+    const list = $("chapterList");
+    list.innerHTML = CHAPTERS.map(c => {
+      return '<div class="chapter-item" data-num="' + c.num + '">'
+        + '<input type="checkbox"' + (state.selected.has(c.num) ? ' checked' : '') + '>'
+        + '<span class="num">' + c.num + '</span>'
+        + '<div class="info">'
+        + '<div class="name">' + c.icon + ' ' + c.name + '</div>'
+        + '<div class="meta">' + c.count + ' 道题</div>'
+        + '</div></div>';
+    }).join("");
+
+    list.querySelectorAll(".chapter-item").forEach(item => {
+      item.addEventListener("click", function(e) {
+        if (e.target.tagName === "INPUT") e.preventDefault();
+        const n = parseInt(this.dataset.num);
+        const cb = this.querySelector("input");
+        if (state.selected.has(n)) { state.selected.delete(n); cb.checked = false; }
+        else { state.selected.add(n); cb.checked = true; }
+      });
+      item.querySelector("input").addEventListener("click", function(e) {
+        e.stopPropagation();
+        const n = parseInt(this.closest(".chapter-item").dataset.num);
+        if (this.checked) state.selected.add(n); else state.selected.delete(n);
+      });
+    });
+  }
+
+  function setMode(mode) {
+    state.mode = mode;
+    document.querySelectorAll(".mode-card").forEach(c => {
+      c.classList.toggle("active", c.dataset.mode === mode);
+    });
+  }
+
+  function startQuiz() {
+    if (state.selected.size === 0) {
+      alert("请至少选择一个章节！");
+      return;
+    }
+    let pool = [];
+    QUESTIONS.forEach(q => { if (state.selected.has(q.chapter)) pool.push(q); });
+    let count = Math.min(state.qCount, pool.length);
+    if (state.mode === "random" || state.mode === "exam") {
+      pool.sort(function() { return Math.random() - 0.5; });
+    }
+    state.qs = pool.slice(0, count);
+    state.pos = 0;
+    state.answers = [];
+    state.score = 0;
+    state.startTime = Date.now();
+
+    $("configPanel").style.display = "none";
+    $("resultArea").classList.remove("active");
+    $("quizArea").classList.add("active");
+    startTimer();
+    renderQ();
+  }
+
+  function startTimer() {
+    clearInterval(state.timerId);
+    state.timerId = setInterval(function() {
+      $("timer").textContent = fmt((Date.now() - state.startTime) / 1000);
+    }, 500);
+  }
+
+  function renderQ() {
+    const q = state.qs[state.pos];
+    $("qCounter").textContent = (state.pos + 1) + " / " + state.qs.length;
+    $("chapterTag").textContent = q.chapterName;
+    $("questionText").textContent = q.q;
+    $("scoreDisplay").textContent = "得分 " + state.score;
+
+    $("textAnswerWrap").classList.add("show");
+    $("textAnswer").value = state.answers[state.pos] || "";
+
+    $("answerBox").classList.remove("show");
+    $("btnSub").disabled = false;
+    $("btnSub").textContent = "✅ 提交本题";
+    $("btnAns").textContent = "👁️ 查看答案";
+    $("btnNext").textContent = state.pos < state.qs.length - 1 ? "➡️ 下一题" : "🏁 完成";
+  }
+
+  function submitCurrent() {
+    const userAns = $("textAnswer").value.trim();
+    if (userAns.length < 10) {
+      alert("请至少输入 10 个字以上的答案！");
+      return;
+    }
+    state.answers[state.pos] = userAns;
+    showAnswer(userAns);
+    $("btnSub").disabled = true;
+    $("btnSub").textContent = "✅ 已提交";
+  }
+
+  function showAnswer(userAns) {
+    const q = state.qs[state.pos];
+    let txt = "";
+    if (userAns) txt += "【你的作答】\n" + userAns + "\n\n—————————————\n\n";
+    txt += "【参考答案】\n\n" + q.a;
+    $("answerText").textContent = txt;
+    $("answerBox").classList.add("show");
+  }
+
+  function nextQ() {
+    if (state.pos < state.qs.length - 1) {
+      state.pos++;
+      renderQ();
+    } else {
+      finish();
+    }
+  }
+
+  function finish() {
+    clearInterval(state.timerId);
+    let ok = 0, skip = 0;
+    state.answers.forEach(function(a) {
+      if (a && a.length > 10) ok++; else skip++;
+    });
+    $("quizArea").classList.remove("active");
+    $("resultArea").classList.add("active");
+    $("finalScore").textContent = "100%";
+    $("rOk").textContent = ok;
+    $("rSkip").textContent = skip;
+    showReview();
+  }
+
+  function showReview() {
+    const review = $("wrongReview");
+    let html = "<h3>📚 全部题目参考答案</h3>";
+    state.qs.forEach(function(q, i) {
+      const userAns = state.answers[i];
+      html += '<div class="wrong-item">'
+        + '<div class="q-title">' + q.chapterName + ' - 题目' + (i + 1) + '</div>'
+        + '<div style="white-space:pre-wrap;font-size:13px;color:#4B5563;margin-top:8px;">' + q.q.substring(0, 160) + "...</div>"
+        + '<div class="user-ans" style="margin-top:8px;">你的作答：' + (userAns ? userAns.substring(0, 80) + "..." : "（未作答）") + '</div>'
+        + '<div class="correct-ans" style="margin-top:8px;white-space:pre-wrap;">参考答案（节选）：' + q.a.substring(0, 160) + "...</div>"
+        + '</div>';
+    });
+    review.innerHTML = html;
+  }
+
+  document.addEventListener("DOMContentLoaded", function() {
+    document.querySelectorAll(".mode-card").forEach(function(c) {
+      c.addEventListener("click", function() { setMode(this.dataset.mode); });
+    });
+    $("btnSelectAll").addEventListener("click", function() {
+      CHAPTERS.forEach(function(c) { state.selected.add(c.num); });
+      initChapters();
+    });
+    $("btnSelectNone").addEventListener("click", function() {
+      state.selected.clear();
+      initChapters();
+    });
+    $("qCount").addEventListener("change", function(e) {
+      state.qCount = Math.max(1, Math.min(8, parseInt(e.target.value) || 8));
+      $("qCount").value = state.qCount;
+    });
+    $("btnStart").addEventListener("click", startQuiz);
+    $("btnSub").addEventListener("click", submitCurrent);
+    $("btnAns").addEventListener("click", function() {
+      showAnswer($("textAnswer").value.trim());
+    });
+    $("btnNext").addEventListener("click", nextQ);
+    $("btnExit").addEventListener("click", function() {
+      if (confirm("确定要退出本次答题？进度将丢失。")) {
+        clearInterval(state.timerId);
+        $("quizArea").classList.remove("active");
+        $("configPanel").style.display = "block";
+      }
+    });
+    $("btnRetry").addEventListener("click", startQuiz);
+    $("btnBack").addEventListener("click", function() {
+      $("resultArea").classList.remove("active");
+      $("configPanel").style.display = "block";
+    });
+    initChapters();
+  });
+})();
+</script>
+</body>
+</html>
